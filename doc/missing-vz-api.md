@@ -7,7 +7,7 @@ This document is a non-exhaustive list of unimplemented APIs, which may be worth
 - start vfkit process (integrating with https://pkg.go.dev/os/exec )
 - get VM IP address [https://github.com/code-ready/crc/blob/0d76300c1a618598c209bab32a8deb4ca6c2d8c6/pkg/drivers/vfkit/network_darwin.go#L54-L59]
 
-## [vz](https://pkg.go.dev/github.com/Code-Hex/vz/v3) APIs
+## [vz](https://pkg.go.dev/github.com/Code-Hex/vz/v4) APIs
 ```
     func vz.CreateDiskImage(pathname string, size int64) error
     func vz.VirtualMachineConfigurationMaximumAllowedCPUCount() uint

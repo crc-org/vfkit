@@ -31,7 +31,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Code-Hex/vz/v3"
+	"github.com/Code-Hex/vz/v4"
 	"github.com/crc-org/vfkit/pkg/cmdline"
 	"github.com/crc-org/vfkit/pkg/config"
 	"github.com/crc-org/vfkit/pkg/process"
@@ -156,11 +156,18 @@ func waitForVMState(vm *vf.VirtualMachine, state vz.VirtualMachineState, timeout
 	signalCh := make(chan os.Signal, 1)
 	signal.Notify(signalCh, syscall.SIGPIPE)
 
+	stateCh := make(chan vz.VirtualMachineState, 8)
+	stop, err := vm.StateChangedNotify(stateCh)
+	if err != nil {
+		return err
+	}
+	defer stop()
+
 	for {
 		select {
 		case s := <-signalCh:
 			log.Debugf("ignoring signal %v", s)
-		case newState := <-vm.StateChangedNotify():
+		case newState := <-stateCh:
 			if newState == state {
 				return nil
 			}
