@@ -156,23 +156,33 @@ func waitForVMState(vm *vf.VirtualMachine, state vz.VirtualMachineState, timeout
 	signalCh := make(chan os.Signal, 1)
 	signal.Notify(signalCh, syscall.SIGPIPE)
 
-	stateCh := make(chan vz.VirtualMachineState, 8)
+	stateCh := make(chan vz.VirtualMachineState, 1)
 	stop, err := vm.StateChangedNotify(stateCh)
 	if err != nil {
 		return err
 	}
 	defer stop()
 
+	checkState := func() (bool, error) {
+		switch vm.State() {
+		case state:
+			return true, nil
+		case vz.VirtualMachineStateError:
+			return true, fmt.Errorf("hypervisor virtualization error")
+		}
+		return false, nil
+	}
+
+	if done, err := checkState(); done {
+		return err
+	}
 	for {
 		select {
 		case s := <-signalCh:
 			log.Debugf("ignoring signal %v", s)
-		case newState := <-stateCh:
-			if newState == state {
-				return nil
-			}
-			if newState == vz.VirtualMachineStateError {
-				return fmt.Errorf("hypervisor virtualization error")
+		case <-stateCh:
+			if done, err := checkState(); done {
+				return err
 			}
 		case <-timeout:
 			return fmt.Errorf("timeout waiting for VM state")
