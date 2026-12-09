@@ -1,6 +1,7 @@
 package cmdline
 
 import (
+	"time"
 	"github.com/spf13/cobra"
 )
 
@@ -29,6 +30,8 @@ type Options struct {
 	CloudInitFiles stringSliceValue
 
 	Nested bool
+
+	StopTimeout time.Duration
 
 	PidFile string
 }
@@ -61,5 +64,6 @@ func AddFlags(cmd *cobra.Command, opts *Options) {
 	cmd.Flags().StringVar(&opts.IgnitionPath, "ignition", "", "path to the ignition file")
 	cmd.Flags().VarP(&opts.CloudInitFiles, "cloud-init", "", "path to user-data and meta-data cloud-init configuration files")
 	cmd.Flags().BoolVarP(&opts.Nested, "nested", "n", false, "enable nested virtualization")
+	cmd.Flags().DurationVarP(&opts.StopTimeout, "stop-timeout", "T", 5*time.Second, "time to wait before force stop VM")
 	cmd.Flags().StringVar(&opts.PidFile, "pidfile", "", "path to the pid file")
 }
