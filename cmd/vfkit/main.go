@@ -246,6 +246,11 @@ func runVirtualMachine(vmConfig *config.VirtualMachine, vm *vf.VirtualMachine) e
 		}()
 	}
 
+	if err := vf.ListenNetworkBlockDevices(vm); err != nil {
+		log.Debugf("%v", err)
+		return err
+	}
+
 	if err := vm.Start(); err != nil {
 		return err
 	}
@@ -274,11 +279,6 @@ func runVirtualMachine(vmConfig *config.VirtualMachine, vm *vf.VirtualMachine) e
 			continue
 		}
 		defer closer.Close()
-	}
-
-	if err := vf.ListenNetworkBlockDevices(vm); err != nil {
-		log.Debugf("%v", err)
-		return err
 	}
 
 	if err := setupGuestTimeSync(vm, vmConfig.TimeSync()); err != nil {
