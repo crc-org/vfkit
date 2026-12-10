@@ -151,7 +151,7 @@ The `--device virtio-blk` option adds a disk to the virtual machine. The disk ca
 - type=image (default): uses a disk image file on the host machine (raw image file).
 - type=dev: attaches a host block device (for example, /dev/disk1 or /dev/disk1s1). Attaching a block device may require root privileges; use with care.
 
-See also [vz/CreateDiskImage](https://pkg.go.dev/github.com/Code-Hex/vz/v3#CreateDiskImage).
+See also [vz/CreateDiskImage](https://pkg.go.dev/github.com/Code-Hex/vz/v4#CreateDiskImage).
 
 #### Thin images
 
