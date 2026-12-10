@@ -1,11 +1,12 @@
 package util
 
 import (
-	"log"
 	"os"
 	"os/signal"
 	"sync"
 	"syscall"
+
+	log "github.com/sirupsen/logrus"
 )
 
 type exitHandlerRegistry struct {
@@ -43,7 +44,7 @@ func setupExitSignalHandling(shutdownFunc func()) {
 			signal.Stop(sigChan)
 		}()
 		for sig := range sigChan {
-			log.Printf("captured %v, calling exit handlers and exiting..", sig)
+			log.Infof("captured %v, calling exit handlers and exiting..", sig)
 			if shutdownFunc != nil {
 				shutdownFunc()
 			}
