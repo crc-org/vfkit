@@ -31,7 +31,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Code-Hex/vz/v3"
+	"github.com/Code-Hex/vz/v4"
 	"github.com/crc-org/vfkit/pkg/cmdline"
 	"github.com/crc-org/vfkit/pkg/config"
 	"github.com/crc-org/vfkit/pkg/process"
@@ -156,16 +156,33 @@ func waitForVMState(vm *vf.VirtualMachine, state vz.VirtualMachineState, timeout
 	signalCh := make(chan os.Signal, 1)
 	signal.Notify(signalCh, syscall.SIGPIPE)
 
+	stateCh := make(chan vz.VirtualMachineState, 1)
+	stop, err := vm.StateChangedNotify(stateCh)
+	if err != nil {
+		return err
+	}
+	defer stop()
+
+	checkState := func() (bool, error) {
+		switch vm.State() {
+		case state:
+			return true, nil
+		case vz.VirtualMachineStateError:
+			return true, fmt.Errorf("hypervisor virtualization error")
+		}
+		return false, nil
+	}
+
+	if done, err := checkState(); done {
+		return err
+	}
 	for {
 		select {
 		case s := <-signalCh:
 			log.Debugf("ignoring signal %v", s)
-		case newState := <-vm.StateChangedNotify():
-			if newState == state {
-				return nil
-			}
-			if newState == vz.VirtualMachineStateError {
-				return fmt.Errorf("hypervisor virtualization error")
+		case <-stateCh:
+			if done, err := checkState(); done {
+				return err
 			}
 		case <-timeout:
 			return fmt.Errorf("timeout waiting for VM state")
@@ -229,6 +246,11 @@ func runVirtualMachine(vmConfig *config.VirtualMachine, vm *vf.VirtualMachine) e
 		}()
 	}
 
+	if err := vf.ListenNetworkBlockDevices(vm); err != nil {
+		log.Debugf("%v", err)
+		return err
+	}
+
 	if err := vm.Start(); err != nil {
 		return err
 	}
@@ -257,11 +279,6 @@ func runVirtualMachine(vmConfig *config.VirtualMachine, vm *vf.VirtualMachine) e
 			continue
 		}
 		defer closer.Close()
-	}
-
-	if err := vf.ListenNetworkBlockDevices(vm); err != nil {
-		log.Debugf("%v", err)
-		return err
 	}
 
 	if err := setupGuestTimeSync(vm, vmConfig.TimeSync()); err != nil {
