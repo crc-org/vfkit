@@ -205,7 +205,7 @@ func runVFKit(vmConfig *config.VirtualMachine, opts *cmdline.Options) error {
 		} else if !stopped {
 			log.Warnf("VM did not acknowledge stop request")
 		}
-		if err := waitForVMState(vfVM, vz.VirtualMachineStateStopped, time.After(5*time.Second)); err != nil {
+		if err := waitForVMState(vfVM, vz.VirtualMachineStateStopped, time.After(opts.StopTimeout)); err != nil {
 			log.Warnf("failed to wait for VM stop: %v, forcing stop", err)
 			if forceErr := vfVM.Stop(); forceErr != nil {
 				log.Errorf("failed to force stop VM: %v", forceErr)
